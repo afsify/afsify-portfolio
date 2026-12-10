@@ -58,3 +58,8 @@ ref-files/
 **/.local-backups/
 **/.env*
 !**/.env.example
+
+# Confidential implementation references and derivatives
+/project-images/
+/project-images.*
+/private-references/

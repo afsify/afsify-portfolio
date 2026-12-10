@@ -69,6 +69,14 @@ try {
       await page.screenshot({ path: `${output}/contact-${theme}-${width}.png`, fullPage: true });
       checks.push(`${theme} ${width}: palette keyboard/focus/trap/outside/empty/filter/shortcuts, lazy PDF, mobile fallback, print, contact email handoff`);
     }
+    for (const [query, slug] of [["PMS", "levalor-pms"], ["Connect ERP", "connect-erp"]]) {
+      await page.getByRole("button", { name: "Search portfolio", exact: true }).click();
+      const input = page.getByRole("dialog", { name: "Search portfolio" }).getByRole("combobox");
+      await input.fill(query);
+      await input.press("Enter");
+      await page.waitForURL(base + "/projects/" + slug);
+      assert(await page.locator(".software-workflow").isVisible());
+    }
     for (const entry of searchIndex.filter(e => e.href.startsWith("/"))) {
       const response = await context.request.get(`${base}${entry.href.split("#")[0]}`);
       assert.equal(response.status(), 200, entry.href);
@@ -107,7 +115,7 @@ try {
     await context.close();
   }
   const request = await browser.newContext();
-  const pdf = await request.request.get(`${base}/documents/muhammed-afsal-resume.pdf`);
+  const pdf = await request.request.get(`${base}/documents/MUHAMMED_AFSAL_TP_RESUME.pdf`);
   assert.equal(pdf.headers()["x-frame-options"], "SAMEORIGIN");
   assert.equal(pdf.headers()["content-security-policy"], "frame-ancestors 'self'");
   const retired = await request.request.post(`${base}/api/contact`, { data: {} });

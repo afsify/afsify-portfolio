@@ -14,6 +14,10 @@ check("search index follows project/service data", () => {
   assert.equal(searchIndex.filter(e => e.group === "Projects").length, projects.length);
   assert.equal(searchIndex.filter(e => e.group === "Services").length, services.length);
 });
+check("professional search matches software type and documented roles", () => {
+  const slugs = searchEntries(searchIndex, "professional software").map(entry => entry.href);
+  for (const slug of ["levalor-pms", "connect-erp"]) assert(slugs.includes("/projects/" + slug));
+});
 check("empty search has all groups and unique routes", () => { const r = searchEntries(searchIndex, ""); assert.equal(new Set(r.map(e => e.group)).size, 4); assert.equal(new Set(r.map(e => e.href)).size, r.length); });
 check("search synonyms and token matching", () => { for (const q of ["React", "Next.js", "Node", "backend", "EkaVio", "full stack", "hire", "freelance", "resume"]) assert(searchEntries(searchIndex, q).length, q); assert.equal(searchEntries(searchIndex, "nonexistent-flamingo").length, 0); assert.equal(searchEntries(searchIndex, "ekavio")[0].title, "EkaVio"); });
 check("malformed URLs and duplicate routes excluded", () => {

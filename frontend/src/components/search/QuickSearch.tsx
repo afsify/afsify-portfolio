@@ -20,5 +20,5 @@ export function QuickSearch() {
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
   }, []);
-  return <><button className="search-trigger" type="button" aria-label="Search portfolio" aria-haspopup="dialog" onClick={() => setOpen(true)}><Search size={18} aria-hidden="true" /><span>Search</span><kbd>{shortcut}</kbd></button>{open && <SearchDialog onClose={() => setOpen(false)} />}</>;
+  return <><button className="search-trigger" type="button" aria-label="Search portfolio" aria-haspopup="dialog" onClick={(event) => { event.currentTarget.focus(); setOpen(true); }}><Search size={18} aria-hidden="true" /><span>Search</span><kbd>{shortcut}</kbd></button>{open && <SearchDialog onClose={() => setOpen(false)} />}</>;
 }

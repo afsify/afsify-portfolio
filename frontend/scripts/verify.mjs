@@ -11,23 +11,25 @@ async function data(file) {
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 }
-const { projects, detailedProjects, independentProjects, professionalProjects } = await data("projects");
+const { projects, detailedProjects, independentProjects, professionalWebsites, professionalSoftware } = await data("projects");
 const { coreRoutes } = await data("navigation");
 const { profile } = await data("profile");
 const routes = [...coreRoutes, ...detailedProjects.map((project) => `/projects/${project.slug}`)];
 assert.equal(new Set(projects.map((project) => project.slug)).size, projects.length);
 assert.equal(projects.filter((project) => project.flagship).length, 1);
+assert.deepEqual(professionalSoftware.map(p => p.slug), ["levalor-pms", "connect-erp"]);
+assert.equal(projects.find(p => p.flagship).ownership, "independent");
 assert.equal(projects[0].slug, "ekavio");
 assert.deepEqual(independentProjects.map((project) => project.slug), ["ekavio", "boxlist-scheduler", "codisify", "chateph", "afssian", "taskent"]);
-assert.deepEqual(professionalProjects.map((project) => project.slug), ["levalor", "home-at-paris", "bizforz"]);
-assert.equal(projects.length, independentProjects.length + professionalProjects.length, "Every project has an ownership category");
+assert.deepEqual(professionalWebsites.map((project) => project.slug), ["levalor", "home-at-paris", "bizforz"]);
+assert.equal(projects.length, independentProjects.length + professionalWebsites.length + professionalSoftware.length, "Every project has an ownership category");
 const boxlist = projects.find(p => p.slug === "boxlist-scheduler");
 assert.equal(boxlist.category, "Full-stack");
 assert.equal(boxlist.status, "Personal project");
 assert(boxlist.detail && !boxlist.flagship && !boxlist.live, "Source-first Boxlist, with unverified demo omitted");
 const professionalUrls = ["https://www.levalor.in/", "https://www.homeatparis.com/", "https://www.bizforz.com/"];
-assert.deepEqual(professionalProjects.map((project) => project.live.url), professionalUrls);
-for (const project of professionalProjects) {
+assert.deepEqual(professionalWebsites.map((project) => project.live.url), professionalUrls);
+for (const project of professionalWebsites) {
   assert.equal(project.employer, "Bizforz Solutions Pvt Ltd");
   assert.equal(project.status, "Professional Project");
   assert.equal(project.detail.role, "Primary Website Developer");
@@ -86,7 +88,7 @@ for (const route of routes) {
   const response = await fetch(`${base}${route}`);
   assert.equal(response.status, 200, route);
   const html = await response.text();
-  const professional = professionalProjects.find((project) => route === `/projects/${project.slug}`);
+  const professional = professionalWebsites.find((project) => route === `/projects/${project.slug}`);
   if (professional) {
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert(main, `${route}: main content`);
@@ -117,7 +119,25 @@ for (const route of routes) {
   const person = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] || "null");
   assert.equal(person.url, profile.siteUrl);
   assert.equal(person.telephone, profile.phone.e164);
-  assert.equal(person.worksFor.name, "Bizforz");
+  assert.equal(person.name, "Muhammed Afsal TP");
+  assert.equal(person.worksFor, undefined);
+  assert(!/Mar 2025\s*[–—-]\s*Present|Currently at|Current role|Frontend Developer @ Bizforz|outside my employment commitments/i.test(html), route);
+  if (["/", "/experience", "/resume"].includes(route)) assert(html.includes("Mar 2025 — Nov 2026"), route);
+  const software = professionalSoftware.find(p => route === "/projects/" + p.slug);
+  if (software) {
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+    assert(main.includes("Professional Software / Case Study") && main.includes(software.employer));
+    assert(main.includes(software.detail.role.replaceAll("&", "&amp;")), route);
+    assert(main.includes(software.workflow.example));
+    assert(main.includes("Illustrative workflow, not a production screenshot."));
+    assert(!/href="https?:/.test(main) && !software.live && !software.github, route);
+  }
+  const imageUrl = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  assert.equal(new URL(imageUrl).origin, new URL(profile.siteUrl).origin);
+  assert.equal(new URL(imageUrl).pathname, "/images/brand/social-preview.png");
+  assert(html.includes('property="og:image:width" content="1200"') && html.includes('property="og:image:height" content="630"'));
+  assert(html.includes('property="og:image:alt" content="Muhammed Afsal TP'));
+  assert(html.includes('name="twitter:image" content="' + imageUrl + '"'));
   const ogUrl = html.match(/property="og:url" content="([^"]+)"/)?.[1];
   assert(ogUrl, `${route}: Open Graph URL missing`);
   assert.equal(new URL(ogUrl).toString(), new URL(route, profile.siteUrl).toString(), `${route}: Open Graph canonical`);
@@ -144,7 +164,12 @@ const robots = await (await fetch(`${base}/robots.txt`)).text();
 assert(robots.includes(`Sitemap: ${profile.siteUrl}/sitemap.xml`));
 for (const route of ["/favicon.ico", "/icon.png", "/apple-icon.png", "/images/brand/social-preview.png", ...Object.values(profile.resume)]) assert.equal((await fetch(`${base}${route}`)).status, 200, route);
 for (const file of Object.values(profile.resume)) {
-  const response = await fetch(`${base}${file}`);
+  const oldUrl = file.replace("MUHAMMED_AFSAL_TP_RESUME", "muhammed-afsal-resume");
+  const redirect = await fetch(base + oldUrl, { redirect: "manual" });
+  assert.equal(redirect.status, 308);
+  assert.equal(new URL(redirect.headers.get("location"), base).pathname, file);
+  const response = await fetch(base + file);
+  assert.equal(response.headers.get("x-frame-options"), "SAMEORIGIN");
   assert.equal(sha(Buffer.from(await response.arrayBuffer())), sha(await fs.readFile(`public${file}`)), `Download bytes: ${file}`);
   assert(response.headers.get("content-type")?.includes(file.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
 }

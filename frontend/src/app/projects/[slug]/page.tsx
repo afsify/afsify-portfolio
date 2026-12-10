@@ -21,26 +21,36 @@ export default async function ProjectDetail({ params }: Props) {
   if (!project?.detail) notFound();
   const nextProject = detailedProjects[(detailedProjects.indexOf(project) + 1) % detailedProjects.length];
   const professional = project.ownership === "professional";
+  const software = professional && project.kind === "software";
   return <>
     <section className={`project-hero project-hero-${project.slug}`}><Container>
       <Link href="/projects" className="breadcrumb"><ArrowLeft size={16} aria-hidden="true" />All projects</Link>
       <div className="project-detail-top">
-        <Eyebrow>{project.flagship ? "Flagship / Engineering case study" : professional ? "Professional website / Case study" : `${project.category} / Project notes`}</Eyebrow>
+        <Eyebrow>{project.flagship ? "Flagship / Engineering case study" : software ? "Professional Software / Case Study" : professional ? "Professional website / Case study" : `${project.category} / Project notes`}</Eyebrow>
         <span className="project-status"><span className="status-dot" />{project.status}</span>
       </div>
       <h1>{project.title}<span>.</span></h1>
       <p className="detail-subtitle">{project.subtitle}</p>
       <p className="lead">{project.detail.intro}</p>
-      <div className="button-row">
+      {(project.github || project.live) && <div className="button-row">
         {project.github && <ExternalLink href={project.github} className="button button-accent">View on GitHub</ExternalLink>}
         {project.live && <ExternalLink href={project.live.url} className={`button ${professional ? "button-accent" : "button-outline"}`}>{project.live.label || "Live demo"}</ExternalLink>}
-      </div>
+      </div>}
       <div className="project-facts">
         <div><span>Role</span><p>{project.detail.role}</p></div>
         <div><span>{professional ? "Sector" : "Category"}</span><p>{professional ? project.sector : project.category}</p></div>
-        <div><span>{professional ? "Location" : "Status"}</span><p>{professional ? project.location : project.status}</p></div>
+        <div><span>{software ? "Employer" : professional ? "Location" : "Status"}</span><p>{professional ? (project.kind === "website" ? project.location : project.employer) : project.status}</p></div>
       </div>
     </Container></section>
+    {software && <section className="workflow-section light-section"><Container>
+      <figure className="software-workflow">
+        <Eyebrow>Representative staff workflow</Eyebrow>
+        <h2>{project.workflow.title}</h2>
+        <p className="workflow-example">{project.workflow.example}</p>
+        <ol>{project.workflow.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        <figcaption>Illustrative workflow, not a production screenshot.</figcaption>
+      </figure>
+    </Container></section>}
     {project.flagship && <section className="architecture-section light-section"><Container><div className="architecture-intro"><Eyebrow>Under the surface</Eyebrow><h2>Clear boundaries.<br />Connected operations.</h2><p>A React/Vite PWA, an Express/TypeScript API and PostgreSQL as the sole normal runtime data authority.</p></div><Architecture /></Container></section>}
     <section className="section light-section"><Container>
       <div className="case-study">
@@ -48,7 +58,7 @@ export default async function ProjectDetail({ params }: Props) {
           {professional ? <div className="case-attribution">
             <Eyebrow>Delivered through Bizforz</Eyebrow>
             <p>{project.employer}</p>
-            <p>Professional website work as a Frontend Developer.</p>
+            {software ? <TechStack stack={project.stack} /> : <p>Professional website work as a Frontend Developer.</p>}
             <Link href="/experience" className="text-link">View my experience <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div> : <>
             {project.stack.length > 0 && <><Eyebrow>Built with</Eyebrow><TechStack stack={project.stack} /></>}
