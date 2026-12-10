@@ -1,4 +1,4 @@
-# afsify — Muhammed Afsal
+# afsify — Muhammed Afsal TP
 
 A personal portfolio for Muhammed Afsal TP, Full Stack Web Developer with professional Frontend Developer experience at Bizforz. Data-derived pages present production experience, employer-delivered websites, independent projects including Boxlist Scheduler, the engineering behind EkaVio, selected milestones and direct contact options. Hiring is the primary focus; selected freelance web projects are secondary. Production URL: https://www.afsify.com/.
 
@@ -8,7 +8,7 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4 and Lucide ic
 
 ## Local development
 
-Use Node.js 22 or newer (validated with Node 24.16.0 and npm 11.13.0).
+Use Node.js 24.x as specified in package.json.
 
 ```sh
 cd frontend
@@ -32,13 +32,13 @@ Development uses `next dev --webpack`. In this Windows workspace, Console Ninja 
 | `npm run verify:browser` | Responsive, accessibility and interaction checks in headless Chrome |
 | `npm run verify:images` | Actual delivered photo resolution at mobile, tablet and desktop, including retina displays |
 
-`npm run assets` (or `--brand-only`) reads `assets/brand/afsify-logo-original.png` and creates only missing brand outputs. Existing user artwork is never overwritten. `--preview` creates a review set under ignored `artifacts/v2/brand-preview/`. `--photos-only` checks approved photograph hashes without rewriting them. No reference directory is required. Fonts and resumes are outside this generator.
+`npm run assets` (or `--brand-only`) reads `assets/brand/afsify-logo-original.png` and creates only missing brand outputs. Existing user artwork is never overwritten. `--preview` creates a review set under ignored `artifacts/v2/brand-preview/`. `node scripts/prepare-assets.mjs --social-preview` generates only a candidate at `artifacts/upgrade/social-preview.png` for inspection before copying the reviewed file and updating its hash. `--photos-only` checks approved photograph hashes without rewriting them. No reference directory is required. Fonts and resumes are outside this generator.
 
 ## Routes
 
 | Route | Content |
 | --- | --- |
-| `/` | Identity, flagship engineering work, professional websites, experience, milestones and contact CTA |
+| `/` | Identity, featured professional software, flagship engineering work, professional websites, experience, milestones and contact CTA |
 | `/about` | Professional narrative, work principles, technical focus and education |
 | `/experience` | Bizforz contributions, product domains, recognition and separate training history |
 | `/projects` | Project catalogue with data-derived counts, ownership and category filters |
@@ -47,6 +47,8 @@ Development uses `next dev --webpack`. In this Windows workspace, Console Ninja 
 | `/projects/codisify` | E-learning project notes |
 | `/projects/chateph` | Realtime ephemeral messaging project notes |
 | `/projects/afssian` | E-commerce project notes |
+| `/projects/levalor-pms` | Professional software case study covering hotel operations and frontend ownership |
+| `/projects/connect-erp` | Professional software case study covering organization-specific ERP interfaces |
 | `/projects/levalor` | Le'valor hospitality website: role and employer attribution |
 | `/projects/home-at-paris` | Paris Furnished Apartments LLC website: role and employer attribution |
 | `/projects/bizforz` | Employer corporate website: role and delivery scope |
@@ -61,7 +63,7 @@ The App Router also generates `/sitemap.xml`, `/robots.txt`, `/favicon.ico`, `/i
 ```text
 frontend/
 ├── public/
-│   ├── documents/muhammed-afsal-resume.{pdf,docx}
+│   ├── documents/MUHAMMED_AFSAL_TP_RESUME.{pdf,docx}
 │   └── images/{profile,experience,brand}/
 ├── scripts/                 # asset preparation and verifiable QA
 ├── src/
@@ -98,7 +100,7 @@ The design uses graphite, warm paper, platinum and restrained cool steel. Editor
 
 ## Themes and AFS identity
 
-The approved Manrope typography, layouts, photography, content, route structure and project hierarchy are retained. The existing `afsify.` navigation wordmark stays primary; the supplied AFS mark remains in the footer and now appears in social artwork. Favicon/app artwork uses a simplified monochrome AF mark for small-size clarity.
+The site keeps Manrope typography, the established layout and approved photography. Featured professional software precedes the independent flagship on the homepage. The existing `afsify.` navigation wordmark stays primary; the supplied AFS mark remains in the footer and now appears in social artwork. The approved AFS favicon and app icons provide the small-size artwork.
 
 | Role | Dark | Light |
 | --- | --- | --- |
@@ -129,18 +131,18 @@ The supplied updated PDF and DOCX retain their original bytes and clickable cont
 
 ## Updating the resume
 
-1. Place only approved files at `public/documents/muhammed-afsal-resume.pdf` and `public/documents/muhammed-afsal-resume.docx`.
-2. Check their text and clickable links, then update the matching SHA-256 entries in `scripts/approved-assets.json`. This is an explicit source approval step; do not auto-refresh hashes during verification.
+1. Place only approved files at `public/documents/MUHAMMED_AFSAL_TP_RESUME.pdf` and `public/documents/MUHAMMED_AFSAL_TP_RESUME.docx`.
+2. Copy the approved bytes to the matching uppercase files in `assets/resume/`. Check their text and clickable links, then update the matching SHA-256 entries in `scripts/approved-assets.json`. This is an explicit source approval step; do not auto-refresh hashes during verification.
 3. Synchronize `src/data/profile.ts`, `resume.ts`, `experience.ts` and `projects.ts` with substantive changes. The HTML page is a structured summary.
 4. Run route/browser checks for both downloads. `npm run assets` never copies or modifies resume binaries, so it cannot restore an obsolete resume.
 
 ## Adding a project
 
-Add a `Project` object to `src/data/projects.ts` with a unique slug and explicit `ownership`. The discriminated union requires professional entries to carry their employer, sector, location and `Professional Project` status, and prevents a GitHub source field on these employer projects. Independent projects retain their existing statuses and optional source links. Supply only verified technology names; an empty stack renders no technology claims. Add an entry to the icon mapping in `ProjectCard.tsx` and an optional CSS surface variant. Supplying `detail` automatically creates a static detail route and sitemap entry; omitting it leaves a supporting project card. Use a `live` object for an authoritative public URL. Set `verifiedOn` only after a successful reachability check using the actual date; omit it if reachability is unverified. EkaVio uses the label `View staging`; its public site is not approved for real customer data. Afssian's supplied live URL remains available as a link even when its Render host times out. Keep EkaVio as the sole flagship.
+Add a `Project` object to `src/data/projects.ts` with a unique slug and explicit `ownership`. Professional entries declare a website or software kind, employer and sector. Websites carry a location. Software requires a case study and illustrative workflow, and excludes demo, source and flagship fields. Independent projects retain their existing statuses and optional source links. Supply only verified technology names; an empty stack renders no technology claims. Add an entry to the icon mapping in `ProjectCard.tsx` and an optional CSS surface variant. Supplying `detail` automatically creates a static detail route and sitemap entry; omitting it leaves a supporting project card. Use a `live` object for an authoritative public URL. Set `verifiedOn` only after a successful reachability check using the actual date; omit it if reachability is unverified. EkaVio uses the label `View staging`; its public site is not approved for real customer data. Afssian's supplied live URL remains available as a link even when its Render host times out. Keep EkaVio as the sole flagship.
 
 The current catalogue has exactly three professional websites: Le'valor Hotels & Resorts, Paris Furnished Apartments LLC, Ajman, UAE and the Bizforz corporate website. All were delivered through employment at Bizforz Solutions Pvt Ltd, with Primary Website Developer attribution. Do not describe them as personal projects or freelance contracts. Broader ERP/product contributions remain collaborative. Institutional website maintenance may be mentioned generically in experience; do not add college cards, links, pages or assets. Professional cards use existing icons and typography, with no new client logos or screenshots. Confirm employer/client permission for publication of named contributions before deployment; keep private implementation details out of the site.
 
-`independentProjects`, `professionalProjects`, detail routes and counts derive from the shared data. `matchesProjectFilter` supports All work, Professional Websites, Independent Projects and the retained technical categories, plus Hospitality and Corporate. The HTML resume keeps its existing independent-project selection; the approved PDF/DOCX remain untouched.
+`independentProjects`, `professionalWebsites`, `professionalSoftware`, detail routes and counts derive from the shared data. `matchesProjectFilter` supports All work, Professional Software, Professional Websites, Independent Projects and the retained technical categories, plus Hospitality, Corporate and ERP. The HTML resume keeps its existing independent-project selection; the approved PDF/DOCX remain untouched.
 
 ## Validation
 
@@ -161,13 +163,15 @@ npm run verify:browser
 npm run verify:images
 ```
 
-The scripts default to `http://localhost:3100`; set `QA_BASE_URL` to change it. Browser checks default to the locally installed Windows Chrome path. Set `QA_CHROME_PATH` for another Chromium executable. No browser download is required in the validated environment. `node scripts/verify-browser.mjs --preview` captures both homepage themes at 390, 768 and 1440px. Full QA derives the routes from navigation and project data: every content route in both themes at 360, 390, 430, 768, 1024, 1280 and 1440px, full-page screenshots at 390/768/1440px, and axe at 390/1440px plus both mobile dialogs (scan counts follow the route catalogue). It verifies keyboard/menu/filter/download/reduced-motion behavior, professional attribution and source-link exclusion, existing source/demo links, homepage visibility and the sole flagship. It then exercises real navbar clicks, root attributes, visible colors, localStorage, OS preference, persistence, metadata, cross-tab synchronization, unavailable storage and saved-theme initialization with hydration deliberately delayed. The image suite checks 56 delivered photos at DPR 1/2, plus mobile DPR 3, and saves retina photo captures. The default evidence directory remains `artifacts/master-update/production/`; set `QA_OUTPUT_DIR=artifacts/v2/production` for this update so earlier evidence is preserved. Both directories are ignored. See the separate [showcase report](PROFESSIONAL_SHOWCASE_VALIDATION.md) for measured results.
+The scripts default to `http://localhost:3100`; set `QA_BASE_URL` to change it. Browser checks default to the locally installed Windows Chrome path. Set `QA_CHROME_PATH` for another Chromium executable. No browser download is required in the validated environment. `node scripts/verify-browser.mjs --preview` captures both homepage themes at 390, 768 and 1440px. Full QA derives the routes from navigation and project data: every content route in both themes at 320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440 and 1920px, full-page screenshots at 320/390/768/1440px, and axe at 320/390/1440px plus both mobile dialogs (scan counts follow the route catalogue). It verifies keyboard/menu/filter/download/reduced-motion behavior, professional attribution and source-link exclusion, existing source/demo links, homepage visibility and the sole flagship. It then exercises real navbar clicks, root attributes, visible colors, localStorage, OS preference, persistence, metadata, cross-tab synchronization, unavailable storage and saved-theme initialization with hydration deliberately delayed. The image suite checks 56 delivered photos at DPR 1/2, plus mobile DPR 3, and saves retina photo captures. The default evidence directory remains `artifacts/master-update/production/`; set `QA_OUTPUT_DIR=artifacts/upgrade/production` for this upgrade so earlier evidence is preserved. Both directories are ignored. See the separate [showcase report](PROFESSIONAL_SHOWCASE_VALIDATION.md) for measured results.
 
 `verify` checks approved public asset hashes, actual PDF/DOCX download bytes, embedded contact/project links, all project slugs, the preserved independent source/demo links and Boxlist source link, the three supplied professional URLs, employer attribution, absence of unavailable employer source links, and canonical metadata. If reference folders and `.reference-hashes.json` are present, it also enforces the original reference hash checks. In this checkout both are absent, so the report marks that historical audit unavailable rather than claiming 383 files were rechecked.
 
 `node scripts/check-external.mjs` performs read-only availability checks against supplied external URLs and records results. Third-party availability can change. HTTP success does not establish backend or authenticated functionality.
 
 ## Deployment
+
+Keep confidential inputs outside the application. Root and frontend .vercelignore files exclude private references, local backups and QA artifacts. Never import the private files into application code. After a production build, run `python scripts/verify-private-inputs.py` locally to check the Git index, public files and compiled server/static outputs against the private input collection.
 
 Deploy as a standard Next.js project with **Root Directory: `frontend`**, install command `npm ci`, and build command `npm run build`. The default production host is `https://www.afsify.com`. On Vercel, use the Next.js preset. The portfolio and direct contact links need no credentials. The form opens a prefilled email in the visitor’s app; it does not submit to a server. See CONTACT_SETUP.md.
 

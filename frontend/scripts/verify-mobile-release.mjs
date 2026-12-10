@@ -12,7 +12,7 @@ const results = [], errors = [];
 await fs.mkdir(output, { recursive: true });
 try {
   for (const theme of ["dark", "light"]) {
-    const context = await browser.newContext({ colorScheme: theme, reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ hasTouch: true, colorScheme: theme, reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
     await context.addInitScript(theme => localStorage.setItem("afsify-theme", theme), theme);
     const page = await context.newPage();
     page.on("pageerror", e => errors.push(e.message));
@@ -43,15 +43,16 @@ try {
       await page.setViewportSize({ width: 320, height: 568 });
       await page.goto(base, { waitUntil: "networkidle" });
       const menu = page.getByRole("button", { name: "Open menu", exact: true });
-      await menu.click();
+      await menu.tap();
       const nav = page.getByRole("dialog", { name: "Navigation menu" });
       await nav.getByRole("link", { name: /resume/i }).scrollIntoViewIfNeeded();
       assert.equal((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.length, 0);
       await page.screenshot({ caret: "initial", path: `${output}/menu-short-${theme}.png` });
       await page.keyboard.press("Escape");
+      await nav.waitFor({ state: "detached" });
       assert(await menu.evaluate(n => document.activeElement === n));
       const search = page.getByRole("button", { name: "Search portfolio", exact: true });
-      await search.click();
+      await search.tap();
       const dialog = page.getByRole("dialog", { name: "Search portfolio" });
       await dialog.getByRole("combobox").fill("Boxlist");
       const bounds = await dialog.boundingBox();
@@ -59,6 +60,7 @@ try {
       assert.equal((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.length, 0);
       await page.screenshot({ caret: "initial", path: `${output}/search-short-${theme}.png` });
       await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
       assert(await search.evaluate(n => document.activeElement === n));
       results.push({ theme, shortScreenMenuAndSearch: "passed" });
     }

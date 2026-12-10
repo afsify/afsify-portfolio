@@ -8,7 +8,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Use --preview to generate a complete review set under ignored artifacts/.
 const preview = process.argv.includes('--preview');
 const photosOnly = process.argv.includes('--photos-only');
-if (photosOnly) {
+if (process.argv.includes('--social-preview')) {
+  const output = path.join(root, 'artifacts/upgrade/social-preview.png');
+  await fs.mkdir(path.dirname(output), { recursive: true });
+  await fs.writeFile(output, await socialPreview(await fs.readFile(path.join(root, 'assets/brand/afsify-logo-original.png'))));
+  console.log('Review candidate: artifacts/upgrade/social-preview.png');
+} else if (photosOnly) {
   const approved = JSON.parse(await fs.readFile(path.join(root, 'scripts/approved-assets.json'), 'utf8'));
   const crypto = await import('node:crypto');
   for (const asset of approved.assets.filter((item) => item.file.includes('/images/'))) {
@@ -38,8 +43,24 @@ if (photosOnly) {
   let offset = header.length;
   frames.forEach((frame, i) => { const entry = 6 + i * 16; header[entry] = sizes[i]; header[entry + 1] = sizes[i]; header.writeUInt16LE(1, entry + 4); header.writeUInt16LE(32, entry + 6); header.writeUInt32LE(frame.length, entry + 8); header.writeUInt32LE(offset, entry + 12); offset += frame.length; });
   await save('src/app/favicon.ico', Buffer.concat([header, ...frames]));
-  const mark = (await icon(140)).toString('base64');
-  const social = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><rect width="1200" height="630" fill="#111315"/><text x="72" y="88" font-family="Arial,sans-serif" font-size="25" fill="#D2D6DA">AFSIFY / DEVELOPER PORTFOLIO</text><image x="990" y="55" width="140" height="140" href="data:image/png;base64,${mark}"/><text x="68" y="278" font-family="Arial,sans-serif" font-size="100" fill="#F4F4F1">Muhammed</text><text x="68" y="388" font-family="Arial,sans-serif" font-size="100" fill="#D2D6DA">Afsal TP.</text><path d="M72 454H1128" stroke="#33383D"/><text x="72" y="518" font-family="Arial,sans-serif" font-size="27" fill="#F4F4F1">FULL STACK DEVELOPER / REACT, NEXT.JS &amp; NODE.JS</text><text x="72" y="566" font-family="Arial,sans-serif" font-size="23" fill="#A7ACB0">Professional frontend experience at Bizforz · Kerala, India</text></svg>`;
-  await save('public/images/brand/social-preview.png', await sharp(Buffer.from(social)).png().toBuffer());
+  await save('public/images/brand/social-preview.png', await socialPreview(source));
   console.log('AFS-origin refresh complete. Existing artwork, photos and resumes preserved.');
+}
+
+async function socialPreview(source) {
+  const artwork = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" font-family="Arial, sans-serif">
+    <rect width="1200" height="630" fill="#141719"/>
+    <path d="M72 140H1128 M72 490H1128" stroke="#444b50"/>
+    <g fill="#bfc8ce" font-size="20" letter-spacing="3">
+      <text x="166" y="94">AFSIFY / DEVELOPER PORTFOLIO</text>
+    </g>
+    <text x="68" y="282" font-size="92" font-weight="bold" letter-spacing="-4" fill="#f4f4f1">Muhammed Afsal TP</text>
+    <text x="72" y="363" font-size="48" letter-spacing="-1" fill="#e4e8eb">Frontend &amp; Full Stack Developer</text>
+    <text x="74" y="426" font-size="25" fill="#bfc8ce">Professional React experience · Independent full-stack engineering</text>
+    <text x="72" y="537" font-size="22" fill="#e4e8eb">React · TypeScript · Next.js · Node.js · PostgreSQL</text>
+    <text x="72" y="579" font-size="20" fill="#bfc8ce">Calicut, Kerala · India</text>
+    <text x="1128" y="579" text-anchor="end" font-size="26" font-weight="bold" fill="#f4f4f1">afsify.com</text>
+  </svg>`;
+  const logo = await sharp(source).resize(78, 78).png().toBuffer();
+  return sharp(Buffer.from(artwork)).composite([{ input: logo, top: 47, left: 68 }]).png().toBuffer();
 }

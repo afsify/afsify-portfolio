@@ -54,9 +54,9 @@ export function Navbar() {
     return () => media.removeEventListener("change", resize);
   }, []);
   return <header className="site-header"><div className="container nav-inner">
-    <Link href="/" className="wordmark" aria-label="afsify — home">afsify<span>.</span></Link>
+    <Link href="/" className="wordmark" aria-label="Muhammed Afsal TP — afsify home">afsify<span>.</span></Link>
     <nav className="desktop-nav" aria-label="Main navigation">{navigation.map((item) => <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}>{item.label}</Link>)}</nav>
     <div className="nav-actions"><QuickSearch /><ThemeToggle /><Link href="/resume" className="nav-resume">Resume <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-    <button type="button" className="icon-button menu-trigger" aria-label="Open menu" aria-expanded={open} aria-controls={open ? "mobile-navigation" : undefined} aria-haspopup="dialog" onClick={() => setOpen(true)}><Menu size={23} /></button>
+    <button type="button" className="icon-button menu-trigger" aria-label="Open menu" aria-expanded={open} aria-controls={open ? "mobile-navigation" : undefined} aria-haspopup="dialog" onClick={(event) => { event.currentTarget.focus(); setOpen(true); }}><Menu size={23} /></button>
   </div>{open && <MobileMenu onClose={() => setOpen(false)} active={active} />}</header>;
 }

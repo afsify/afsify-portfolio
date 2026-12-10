@@ -4,6 +4,13 @@ const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: { formats: ["image/webp"], qualities: [75, 90] },
+  async redirects() {
+    return ["pdf", "docx"].map((format) => ({
+      source: `/documents/muhammed-afsal-resume.${format}`,
+      destination: `/documents/MUHAMMED_AFSAL_TP_RESUME.${format}`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

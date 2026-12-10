@@ -1,0 +1,13 @@
+**/project-images/**
+**/project-images.*
+**/private-references/**
+**/.local-backups/**
+**/artifacts/**
+**/ref-*/**
+**/ref-files/**
+**/.reference-hashes.json
+**/.env*
+!**/.env.example
+**/AFSIFY_CODE_REFERENCE.md
+**/AFSIFY_*PROMPT*.md
+**/AFSIFY_*REPORT.md

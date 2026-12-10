@@ -4,7 +4,8 @@ export type ProjectCategory =
   | "E-commerce"
   | "Dashboard"
   | "Hospitality"
-  | "Corporate";
+  | "Corporate"
+  | "ERP";
 export interface ProjectSection {
   title: string;
   body: string;
@@ -24,7 +25,10 @@ interface ProjectContent {
 }
 export type Project = ProjectContent & (
   | { ownership: "independent"; status: "Active development" | "Personal project" }
-  | { ownership: "professional"; status: "Professional Project"; employer: string; sector: string; location: string; github?: never }
+  | { ownership: "professional"; kind: "website"; status: "Professional Project"; employer: string; sector: string; location: string; github?: never }
+  | { ownership: "professional"; kind: "software"; status: "Professional Software"; employer: string; sector: string;
+      detail: NonNullable<ProjectContent["detail"]>; github?: never; live?: never; flagship?: never;
+      workflow: { title: string; example: string; steps: readonly string[] } }
 );
 export const projects: readonly Project[] = [
   {
@@ -280,6 +284,60 @@ export const projects: readonly Project[] = [
     live: { url: "https://taskent.vercel.app", verifiedOn: "2026-10-06" },
   },
   {
+    slug: "levalor-pms",
+    ownership: "professional",
+    kind: "software",
+    title: "Le’valor PMS",
+    subtitle: "Hotel Property Management System",
+    category: "Hospitality",
+    sector: "Hospitality Operations",
+    status: "Professional Software",
+    employer: "Bizforz Solutions Pvt. Ltd.",
+    summary: "Owned the React frontend from initial development, building interfaces for reservations, guest management, room operations, check-in and checkout, billing and housekeeping. Integrated REST APIs to connect staff-facing workflows with backend services.",
+    stack: ["React.js", "REST APIs", "Reusable UI components", "Responsive, role-aware navigation"],
+    detail: {
+      role: "Frontend Developer — Frontend Ownership",
+      intro: "Le’valor PMS is an internal property management system that supports hotel staff with reservations, guest management, room operations, billing and housekeeping.",
+      sections: [
+        { title: "Owning the frontend", body: "I independently owned the React frontend from initial development. I built reusable staff interfaces and worked with the backend and wider product team to connect them to hotel operations." },
+        { title: "From a booking request to the final bill", body: "I built interfaces for reservations and booking requests, guest profiles, occupancy, room status, rates, check-in and checkout. On the billing side, my work covered OTA payment tracking, room charges, PDF bills and cashbook screens." },
+        { title: "Daily operations and integration", body: "Housekeeping tasks and staff workflows used responsive, role-aware navigation. I integrated REST APIs to connect the React interfaces with operational data. Backend development and wider product delivery were collaborative efforts through Bizforz." },
+      ],
+    },
+    workflow: {
+      title: "A reservation through checkout",
+      example: "Sample Guest · Reservation DEMO-001",
+      steps: ["Review the reservation and guest details", "Check room availability", "Complete check-in", "Review room charges", "Prepare the bill and check out"],
+    },
+  },
+  {
+    slug: "connect-erp",
+    ownership: "professional",
+    kind: "software",
+    title: "Connect ERP",
+    subtitle: "Institutional Operations Platform",
+    category: "ERP",
+    sector: "Institutional ERP",
+    status: "Professional Software",
+    employer: "Bizforz Solutions Pvt. Ltd.",
+    summary: "Implemented, improved and maintained organization-specific React interfaces for institutional staff and students, supporting attendance, HR, payroll, leave, approvals, task management and transport workflows within a collaborative ERP product.",
+    stack: ["React", "TypeScript", "Redux Toolkit", "Tailwind CSS"],
+    detail: {
+      role: "Frontend Developer — Organization-specific Interface Implementation & Maintenance",
+      intro: "Connect ERP supports everyday institutional operations through staff and student interfaces across multiple organization-specific deployments.",
+      sections: [
+        { title: "Adapting interfaces to each institution", body: "I independently implemented, improved and maintained organization-specific React interfaces, working with backend and product teams on operational requirements. Bizforz developed and maintained the wider ERP product collaboratively." },
+        { title: "Staff and student workflows", body: "My frontend work covered attendance, geo-punching and face-punching interfaces, HR and payroll views, leave requests and approvals. Student-facing work included fees, transport and bus passes." },
+        { title: "Keeping everyday work usable", body: "I worked on task management, circulars, news and reports. My professional frontend responsibilities included integrating REST APIs and debugging interface issues with the backend team." },
+      ],
+    },
+    workflow: {
+      title: "A staff leave request",
+      example: "Sample Staff Member · Request DEMO-LEAVE-001",
+      steps: ["Select the leave type and date", "Submit the request for review", "An authorized reviewer evaluates it", "The staff member sees the decision"],
+    },
+  },
+  {
     slug: "levalor",
     title: "Le'valor Hotels & Resorts",
     subtitle: "Hospitality on the web.",
@@ -288,6 +346,7 @@ export const projects: readonly Project[] = [
     sector: "Hotels & Resorts",
     location: "Kerala, India · Edappal & Wayanad",
     ownership: "professional",
+    kind: "website",
     employer: "Bizforz Solutions Pvt Ltd",
     status: "Professional Project",
     stack: [],
@@ -311,6 +370,7 @@ export const projects: readonly Project[] = [
     sector: "Apartments",
     location: "Ajman, UAE",
     ownership: "professional",
+    kind: "website",
     employer: "Bizforz Solutions Pvt Ltd",
     status: "Professional Project",
     stack: [],
@@ -319,7 +379,7 @@ export const projects: readonly Project[] = [
       intro: "A website for Paris Furnished Apartments LLC in Ajman, UAE. Delivered through Bizforz Solutions Pvt Ltd, with hands-on frontend development and client coordination.",
       role: "Primary Website Developer",
       sections: [
-        { title: "Business context", body: "A public website for a UAE-based furnished-apartments business. This project reflects my experience working directly with a business outside India through my employer." },
+        { title: "Business context", body: "A public website for a UAE-based furnished-apartments business. This project reflects my experience working directly with a business outside India through my former employer." },
         { title: "My responsibilities", body: "I was the primary website developer and worked directly with the client to move requirements and content into the implementation.", points: ["Direct client communication", "Requirement and content collection", "Website implementation and responsive frontend work", "Hosting and deployment coordination", "Subsequent website updates and assistance"] },
         { title: "Delivery and ownership", body: "Delivered through my employment at Bizforz Solutions Pvt Ltd. I supported hosting and deployment coordination, then subsequent website updates and assistance." },
       ],
@@ -329,32 +389,35 @@ export const projects: readonly Project[] = [
     slug: "bizforz",
     title: "Bizforz Solutions Pvt Ltd",
     subtitle: "The company’s public presence.",
-    summary: "Primary development of my employer’s corporate website, including responsive implementation, content improvements, deployment assistance and maintenance.",
+    summary: "Primary development of my former employer’s corporate website, including responsive implementation, content improvements, deployment assistance and maintenance.",
     category: "Corporate",
     sector: "Software Company",
     location: "Kerala, India · employment context",
     ownership: "professional",
+    kind: "website",
     employer: "Bizforz Solutions Pvt Ltd",
     status: "Professional Project",
     stack: [],
     live: { url: "https://www.bizforz.com/", label: "Visit website" },
     detail: {
-      intro: "The corporate website for my employer, Bizforz Solutions Pvt Ltd. My primary-development responsibility relates to this website, distinct from my collaborative contributions to the company’s software products.",
+      intro: "The corporate website for my former employer, Bizforz Solutions Pvt Ltd. My primary-development responsibility relates to this website, distinct from my collaborative contributions to the company’s software products.",
       role: "Primary Website Developer",
       sections: [
-        { title: "Business context", body: "A public corporate website introducing Bizforz and its software and business-solutions offering. This is my employer’s website, not an external freelance customer project." },
+        { title: "Business context", body: "A public corporate website introducing Bizforz and its software and business-solutions offering. This is my former employer’s website, not an external freelance customer project." },
         { title: "My responsibilities", body: "I was the primary developer for the company website, supporting implementation and ongoing improvements.", points: ["Website implementation and responsive frontend work", "Content coordination and improvements", "Deployment and hosting assistance", "Continuing maintenance and updates as required"] },
-        { title: "Scope and attribution", body: "Delivered for my employer, Bizforz Solutions Pvt Ltd. I was the primary developer of this corporate website; my ERP, CRM and other software work forms part of broader team contributions." },
+        { title: "Scope and attribution", body: "Delivered for my former employer, Bizforz Solutions Pvt Ltd. I was the primary developer of this corporate website; my ERP, CRM and other software work forms part of broader team contributions." },
       ],
     },
   },
 ];
 export const flagshipProject = projects[0];
 export const independentProjects = projects.filter((project) => project.ownership === "independent");
-export const professionalProjects = projects.filter((project) => project.ownership === "professional");
+export const professionalWebsites = projects.filter((project) => project.ownership === "professional" && project.kind === "website");
+export const professionalSoftware = projects.filter((project) => project.ownership === "professional" && project.kind === "software");
 export const detailedProjects = projects.filter((project) => project.detail);
 export const projectCategories = [
   "All work",
+  "Professional Software",
   "Professional Websites",
   "Independent Projects",
   "Full-stack",
@@ -363,11 +426,13 @@ export const projectCategories = [
   "Dashboard",
   "Hospitality",
   "Corporate",
+  "ERP",
 ] as const;
 export type ProjectFilter = (typeof projectCategories)[number];
 export function matchesProjectFilter(project: Project, filter: ProjectFilter) {
   if (filter === "All work") return true;
-  if (filter === "Professional Websites") return project.ownership === "professional";
+  if (filter === "Professional Websites") return project.ownership === "professional" && project.kind === "website";
+  if (filter === "Professional Software") return project.ownership === "professional" && project.kind === "software";
   if (filter === "Independent Projects") return project.ownership === "independent";
   return project.category === filter;
 }

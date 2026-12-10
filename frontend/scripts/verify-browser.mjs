@@ -14,7 +14,7 @@ async function data(name) {
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
   return import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 }
-const { projects, detailedProjects, professionalProjects, independentProjects, projectCategories } = await data("projects");
+const { projects, detailedProjects, professionalWebsites, professionalSoftware, independentProjects, projectCategories } = await data("projects");
 const { coreRoutes } = await data("navigation");
 const routes = [...coreRoutes, ...detailedProjects.map((project) => `/projects/${project.slug}`)];
 const chrome = process.env.QA_CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -61,7 +61,7 @@ try {
     }
     await fs.writeFile(`${output}/audit.json`, JSON.stringify(audit, null, 2));
   } else {
-    const widths = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440];
+    const widths = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, 1920];
     const checks = [];
     const accessibility = [];
     for (const width of widths) {
@@ -129,7 +129,7 @@ try {
     assert.equal(await page.evaluate(() => document.body.style.overflow), "");
     await load("/projects", 390);
     for (const filter of [...projectCategories.slice(1), "All work"]) {
-      const count = filter === "Professional Websites" ? professionalProjects.length : filter === "Independent Projects" ? independentProjects.length : projects.filter((project) => filter === "All work" || project.category === filter).length;
+      const count = filter === "Professional Software" ? professionalSoftware.length : filter === "Professional Websites" ? professionalWebsites.length : filter === "Independent Projects" ? independentProjects.length : projects.filter((project) => filter === "All work" || project.category === filter).length;
       const control = page.getByRole("button", { name: filter, exact: true });
       await control.focus();
       await page.keyboard.press("Enter");
@@ -142,6 +142,11 @@ try {
         assert.equal(await page.locator('#project-results a[href^="https://github.com/"]').count(), 0);
         assert.equal(await page.locator("#project-results .project-attribution").count(), 3);
       }
+      if (filter === "Professional Software") {
+        assert.equal(count, 2);
+        assert.equal(await page.locator("#project-results .project-actions a").count(), 2);
+        await page.screenshot({ path: output + "/professional-software-filter.png", fullPage: true });
+      }
       if (filter === "Independent Projects") assert.equal(count, independentProjects.length);
     }
     for (const project of projects) {
@@ -152,7 +157,7 @@ try {
       if (!project.detail) assert.equal(await card.getByText("Explore project", { exact: false }).count(), 0);
       if (project.github) assert.equal(await card.locator(`a[href="${project.github}"]`).count(), 1);
     }
-    for (const project of professionalProjects) {
+    for (const project of professionalWebsites) {
       await load(`/projects/${project.slug}`, 390);
       assert.equal(await page.locator(`.project-hero a[href="${project.live.url}"]`).count(), 1);
       assert((await page.locator(".project-facts").innerText()).includes("Primary Website Developer"));
@@ -161,16 +166,17 @@ try {
     }
     await load("/", 390);
     assert.equal(await page.locator(".professional-websites article").count(), 3);
+    assert.equal(await page.locator(".software-feature article").count(), 2);
     assert.equal(await page.locator(".featured-project").count(), 1, "Sole flagship");
     await page.goto(`${base}/resume`);
     for (const format of ["pdf", "docx"]) {
       const downloadEvent = page.waitForEvent("download");
       await page.getByRole("link", { name: `Download CV (${format.toUpperCase()})`, exact: true }).click();
       const download = await downloadEvent;
-      assert.equal(download.suggestedFilename(), `muhammed-afsal-resume.${format}`);
+      assert.equal(download.suggestedFilename(), `MUHAMMED_AFSAL_TP_RESUME.${format}`);
       assert.equal(await download.failure(), null);
       const downloadBytes = await fs.readFile(await download.path());
-      assert(downloadBytes.equals(await fs.readFile(`public/documents/muhammed-afsal-resume.${format}`)), "Downloaded approved bytes");
+      assert(downloadBytes.equals(await fs.readFile(`public/documents/MUHAMMED_AFSAL_TP_RESUME.${format}`)), "Downloaded approved bytes");
     }
     for (const [slug, url] of [["ekavio", "https://ekavio.afsify.com/"], ["afssian", "https://afssian.onrender.com/"]]) {
       assert(await page.locator(`.resume-project a[href="${url}"]`).count() === 1);

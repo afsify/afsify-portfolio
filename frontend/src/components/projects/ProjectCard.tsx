@@ -3,7 +3,7 @@ import { ArrowUpRight, BookOpen, MessageSquare, ShoppingBag, LayoutDashboard, Gi
 import type { Project } from "@/data/projects";
 import { ExternalLink, TechStack } from "@/components/ui/primitives";
 
-const projectIcons = { "boxlist-scheduler": CalendarCheck, codisify: BookOpen, chateph: MessageSquare, afssian: ShoppingBag, taskent: LayoutDashboard, ekavio: GitBranch, levalor: Hotel, "home-at-paris": House, bizforz: Building2 };
+const projectIcons = { "levalor-pms": Hotel, "connect-erp": LayoutDashboard, "boxlist-scheduler": CalendarCheck, codisify: BookOpen, chateph: MessageSquare, afssian: ShoppingBag, taskent: LayoutDashboard, ekavio: GitBranch, levalor: Hotel, "home-at-paris": House, bizforz: Building2 };
 export function ProjectCard({ project, index = 0 }: { project: Project; index?: number }) {
   const Icon = projectIcons[project.slug as keyof typeof projectIcons] ?? GitBranch;
   return <article id={project.slug} className={`project-card project-${project.slug}${project.ownership === "professional" ? " light-section" : ""}`}>
@@ -11,8 +11,8 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
     <div className="project-meta"><span>{project.ownership === "professional" ? project.sector : project.category}</span><span>{project.status}</span></div>
     <h3>{project.detail ? <Link href={`/projects/${project.slug}`}>{project.title}</Link> : project.title}</h3>
     <p>{project.summary}</p>
-    {project.ownership === "professional" && <div className="project-attribution"><p>Primary Website Developer</p><p>Delivered through Bizforz</p><span>{project.location}</span></div>}
+    {project.ownership === "professional" && <div className="project-attribution"><p>{project.detail?.role}</p><p>Delivered through {project.employer}</p>{project.kind === "website" && <span>{project.location}</span>}</div>}
     {project.stack.length > 0 && <TechStack stack={project.stack} compact />}
-    <div className="project-actions">{project.detail && <Link href={`/projects/${project.slug}`} className="text-link">{project.ownership === "professional" ? "My contribution" : "Explore project"}<span className="sr-only"> — {project.title}</span> <ArrowUpRight size={17} aria-hidden="true" /></Link>}{project.github && <ExternalLink href={project.github}>GitHub</ExternalLink>}{project.live && <ExternalLink href={project.live.url}>{project.live.label || "Live demo"}<span className="sr-only"> — {project.title}</span></ExternalLink>}</div>
+    <div className="project-actions">{project.detail && <Link href={`/projects/${project.slug}`} className="text-link">{project.ownership === "professional" ? "Read case study" : "Explore project"}<span className="sr-only"> — {project.title}</span> <ArrowUpRight size={17} aria-hidden="true" /></Link>}{project.github && <ExternalLink href={project.github}>GitHub</ExternalLink>}{project.live && <ExternalLink href={project.live.url}>{project.live.label || "Live demo"}<span className="sr-only"> — {project.title}</span></ExternalLink>}</div>
   </article>;
 }

@@ -22,7 +22,7 @@ export function ExternalLink({ href, children, className = "text-link" }: { href
   return <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>;
 }
 export function ResumeButton({ className = "button button-outline", format = "pdf" }: { className?: string; format?: "pdf" | "docx" }) {
-  return <a className={className} href={profile.resume[format]} download>Download CV ({format.toUpperCase()}) <Download size={17} aria-hidden="true" /></a>;
+  return <a className={className} href={profile.resume[format]} download={profile.resume[format].split("/").pop()}>Download CV ({format.toUpperCase()}) <Download size={17} aria-hidden="true" /></a>;
 }
 export function TechStack({ stack, compact = false }: { stack: readonly string[]; compact?: boolean }) {
   const items = compact ? stack.slice(0, 4) : stack;

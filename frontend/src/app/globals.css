@@ -168,6 +168,19 @@ dialog::backdrop { background: var(--overlay); }
 .project-card .tech-stack li, .case-sidebar .tech-stack li { border-color: var(--border); color: var(--text-soft); font-size: .62rem; }
 .project-actions { display: flex; flex-wrap: wrap; gap: 22px; border-top: 1px solid var(--border); margin-top: auto; padding-top: 16px; }
 .project-actions .text-link { font-size: .73rem; }
+.software-feature { padding-bottom: 0; }
+.workflow-section { padding-top: clamp(2rem, 5vw, 5rem); }
+.software-workflow { margin: 0; padding: clamp(1.2rem, 4vw, 3rem); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.software-workflow h2 { margin: .7rem 0 1.5rem; font-size: clamp(1.6rem, 3vw, 2.6rem); letter-spacing: -.045em; }
+.workflow-example { color: var(--text-muted); font-size: .9rem; margin-bottom: 1rem; }
+.software-workflow ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; padding: 0; list-style: none; counter-reset: stage; }
+.software-workflow li { counter-increment: stage; border-top: 1px solid var(--border-strong); padding-top: .65rem; line-height: 1.5; }
+.software-workflow li::before { content: counter(stage, decimal-leading-zero); display: block; margin-bottom: .5rem; font-size: .75rem; color: var(--text-muted); }
+.software-workflow figcaption { margin-top: 1.5rem; font-size: .85rem; color: var(--text-muted); }
+@media (max-width: 600px) {
+  .software-workflow ol { grid-template-columns: 1fr; gap: .6rem; }
+  .software-workflow li { display: grid; grid-template-columns: 2rem 1fr; }
+}
 .professional-websites { background: var(--surface); }
 .project-attribution { margin-block: 20px 24px; font-size: .78rem; line-height: 1.7; color: var(--text-soft); }
 .project-attribution span { display: block; margin-top: 8px; color: var(--text-muted); }
